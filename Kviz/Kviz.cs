@@ -23,15 +23,17 @@ namespace Kviz
         public void Spustit()
         {
             int body = 0;
+            Statistiky statistiky = new Statistiky();
             foreach (var ot in Otazky)
             {
                 Console.Clear();
-                Console.WriteLine("Máš 15 sekund na odpovìï!");
+                Console.WriteLine("Máš 15 sekund na odpovìï! (Pro pøeskoèení otázky napiš 'skip' a stiskni Enter)");
                 Console.WriteLine(ot.Text);
                 Console.Write("Odpovìï: ");
                 string odpoved = "";
                 DateTime start = DateTime.Now;
                 bool casVyprsel = false;
+                double casOdpovedi = 0;
                 while ((DateTime.Now - start).TotalSeconds < 15)
                 {
                     if (Console.KeyAvailable)
@@ -51,7 +53,8 @@ namespace Kviz
                         }
                     }
                 }
-                if ((DateTime.Now - start).TotalSeconds >= 15)
+                casOdpovedi = (DateTime.Now - start).TotalSeconds;
+                if (casOdpovedi >= 15)
                 {
                     casVyprsel = true;
                 }
@@ -59,21 +62,30 @@ namespace Kviz
                 if (casVyprsel)
                 {
                     Console.WriteLine("Èas vypršel! Bod nezískáváš.");
+                    statistiky.PridatPreskoceno();
+                }
+                else if (odpoved.ToLower() == "skip")
+                {
+                    Console.WriteLine("Otázka pøeskoèena.");
+                    statistiky.PridatPreskoceno();
                 }
                 else if (odpoved == ot.Odpoved)
                 {
                     Console.WriteLine("Správnì!");
                     body++;
+                    statistiky.PridatSpravne(casOdpovedi);
                 }
                 else
                 {
                     Console.WriteLine("Špatnì! Správná odpovìï: " + ot.Odpoved);
+                    statistiky.PridatSpatne(casOdpovedi);
                 }
                 Console.WriteLine("Pokraèuj stiskem libovolné klávesy...");
+                while (Console.KeyAvailable) Console.ReadKey(true);
                 Console.ReadKey(true);
             }
             Console.Clear();
-            Console.WriteLine($"Konec kvízu! Získal jsi {body} bodù z {Otazky.Length}.");
+            statistiky.VypisStatistiky(body, Otazky.Length);
         }
     }
 }
